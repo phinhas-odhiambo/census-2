@@ -1,0 +1,3 @@
+"use client";
+import {useRouter} from "next/navigation";import {clearSession} from "../../services/auth";import {User} from "../../types/user";
+export function Topbar({user}:{user:User|null}){const router=useRouter();return <header className="topbar"><input className="search" placeholder="Search household, user or area" aria-label="Global search"/><div className="top-actions"><span>23 Aug 2026</span><span>◌</span><span className="connection"><i className="dot"/> API connected</span><span className="avatar">{user?.phone?.slice(-2)||"AD"}</span><button onClick={()=>{clearSession();router.push("/login")}} style={{border:0,background:"none",color:"#61717c",cursor:"pointer"}}>Sign out</button></div></header>}

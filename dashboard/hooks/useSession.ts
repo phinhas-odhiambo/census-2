@@ -1,0 +1,4 @@
+"use client";
+import {useEffect,useState} from "react"; import {getMe,getStoredDemoUser} from "../services/auth"; import {User} from "../types/user";
+const developmentUser:User={id:"demo-admin",phone:"",role:"admin",created_at:"",updated_at:"",last_login_at:null};
+export function useSession(){const isDevelopment=process.env.NODE_ENV!=="production";const [user,setUser]=useState<User|null>(isDevelopment?developmentUser:null);const [loading,setLoading]=useState(!isDevelopment);useEffect(()=>{if(isDevelopment)return;try{if(!sessionStorage.getItem("hesabu_access")){setLoading(false);return}getMe().then(r=>setUser(r.data.data)).catch(()=>{const demo=getStoredDemoUser();if(demo?.isDemoUser)setUser(developmentUser);else setUser(null)}).finally(()=>setLoading(false));}catch{setUser(null);setLoading(false)}},[isDevelopment]);return {user,loading};}

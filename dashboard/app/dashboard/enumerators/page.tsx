@@ -1,0 +1,3 @@
+"use client";
+import {DashboardFrame} from "../../../components/dashboard/DashboardFrame";import {ApiState} from "../../../components/dashboard/ApiState";import {useActivity} from "../../../hooks/useDashboardData";
+export default function Enumerators(){const q=useActivity();const d=q.data?.data.data;return <DashboardFrame title="User activity" subtitle="Operational activity derived from available user and ownership timestamps"><ApiState loading={q.isLoading} error={q.isError}><div className="metric-grid">{d&&Object.entries(d).map(([k,v])=><div className="card metric" key={k}><span>{k.replaceAll("_"," ")}</span><strong>{String(v)}</strong></div>)}</div></ApiState></DashboardFrame>}

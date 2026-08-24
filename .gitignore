@@ -1,0 +1,62 @@
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+*.pyo
+
+# Django
+*.log
+staticfiles/
+media/
+
+# Environment / secrets
+.env
+.env.*
+!.env.example
+
+# Node
+node_modules/
+.next/
+out/
+dist/
+
+# Expo
+.expo/
+.expo-shared/
+*.jks
+*.p8
+*.p12
+*.key
+*.mobileprovision
+
+# Android
+mobile/android/.gradle/
+mobile/android/build/
+mobile/android/app/build/
+mobile/android/.cxx/
+
+# iOS
+mobile/ios/Pods/
+mobile/ios/build/
+
+# Local databases / generated files
+*.sqlite3
+*.db
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Firebase/private credentials
+service-account*.json
+*-firebase-adminsdk-*.json
+# Local PostgreSQL session file
+PG LOCAL.session.sql
+
+# TypeScript build cache
+*.tsbuildinfo
+
+# Local AI/editor configuration
+.claude/

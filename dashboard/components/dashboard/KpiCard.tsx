@@ -1,0 +1,1 @@
+export function KpiCard({label,value,detail,change}:{label:string;value:string;detail:string;change?:string}){return <div className="card kpi"><div className="kpi-label">{label}</div><div className="kpi-value">{value}</div><div className="kpi-foot"><span>{detail}</span>{change&&<span className="up">{change}</span>}</div></div>}

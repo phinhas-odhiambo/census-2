@@ -1,0 +1,3 @@
+"use client";
+import {DashboardFrame} from "../../../components/dashboard/DashboardFrame";import {ApiState} from "../../../components/dashboard/ApiState";import {useSync} from "../../../hooks/useDashboardData";
+export default function Sync(){const q=useSync();const d=q.data?.data.data;return <DashboardFrame title="Synchronization monitor" subtitle="Household synchronization state from the dashboard API"><ApiState loading={q.isLoading} error={q.isError}><div className="metric-grid">{d&&Object.entries(d).map(([k,v])=><div className="card metric" key={k}><span>{k.replaceAll("_"," ")}</span><strong>{v===null?"Not available":String(v)}</strong></div>)}</div></ApiState></DashboardFrame>}

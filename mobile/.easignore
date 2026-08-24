@@ -1,0 +1,12 @@
+node_modules
+.expo
+.git
+*.log
+.env
+.env.*
+dist
+build
+web-build
+android
+ios
+firebase-admin*.json
