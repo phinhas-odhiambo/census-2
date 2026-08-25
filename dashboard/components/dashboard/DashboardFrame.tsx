@@ -11,7 +11,7 @@ export function DashboardFrame({
   subtitle
 }:{
   children:React.ReactNode;
-  title:string;
+  title:React.ReactNode;
   subtitle:string
 }){
   const [nairobiDate,setNairobiDate]=useState<string|null>(null);

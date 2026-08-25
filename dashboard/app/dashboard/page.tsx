@@ -10,7 +10,7 @@ import {downloadExport} from "../../services/dashboard";
 
 export default function Dashboard(){
  const query=useOverview(); const activity=useActivity(); const geography=useGeography({limit:100}); const quality=useQuality(); const [range,setRange]=useState(30); const stats=query.data?.data.data; const trend=stats?.submissions_over_time.slice(-range)||[];
- return <DashboardFrame title="Census Operations Overview" subtitle="Real-time monitoring of self-enumeration activity">
+ return <DashboardFrame title={<img className="web-header-image" src="/web-header-1.jpg" alt="Jihesabu census operations" />} subtitle="Real-time monitoring of self-enumeration activity">
   <ApiState loading={query.isLoading} error={query.isError}>
    <section className="kpis">
     <KpiCard label="TOTAL HOUSEHOLDS" value={stats?.total_households.toLocaleString()||"—"} detail="All active households"/><KpiCard label="TOTAL PERSONS" value={stats?.total_members.toLocaleString()||"—"} detail="Active member records"/><KpiCard label="COMPLETED SUBMISSIONS" value={stats?.completed_households.toLocaleString()||"—"} detail="Submitted, validated or synced"/><KpiCard label="SUBMISSIONS TODAY" value={stats?.submissions_today.toLocaleString()||"—"} detail="Based on submitted_at"/><KpiCard label="DRAFT HOUSEHOLDS" value={stats?.draft_households.toLocaleString()||"—"} detail="Awaiting submission"/><KpiCard label="ACTIVE USERS · 24H" value={stats?.active_users_24h.toLocaleString()||"—"} detail="Based on last login"/><KpiCard label="SYNCHRONIZED" value={stats?.synchronization.synced_households.toLocaleString()||"—"} detail="Household sync flag"/><KpiCard label="PENDING SYNC" value={stats?.synchronization.pending_households.toLocaleString()||"—"} detail="Household sync flag"/>
