@@ -15,6 +15,7 @@ export function DashboardFrame({
   subtitle:string
 }){
   const [nairobiDate,setNairobiDate]=useState<string|null>(null);
+  const visualTitle=typeof title!=="string";
   useEffect(()=>{
     const updateDate=()=>setNairobiDate(new Intl.DateTimeFormat("en-GB",{timeZone:"Africa/Nairobi",day:"numeric",month:"long",year:"numeric"}).format(new Date()));
     updateDate();
@@ -37,11 +38,7 @@ export function DashboardFrame({
         <Topbar user={user}/>
         <main className="content">
           <div className="title-row">
-            <div>
-              <div className="eyebrow">National census programme · operational view</div>
-              <h1 className="title">{title}</h1>
-              <p className="subtitle">{subtitle}</p>
-            </div>
+            {visualTitle ? <div className="title-visual-row"><div className="title-visual">{title}</div><div className="title-copy"><div className="eyebrow">National census programme · operational view</div><p className="subtitle">{subtitle}</p></div></div> : <div><div className="eyebrow">National census programme · operational view</div><h1 className="title">{title}</h1><p className="subtitle">{subtitle}</p></div>}
             <div className="date-pill">{nairobiDate ? `${nairobiDate} · Nairobi time` : "\u00a0"}</div>
           </div>
           {children}
