@@ -19,12 +19,14 @@ from rest_framework.permissions import AllowAny
 from rest_framework_simplejwt.tokens import RefreshToken
 
 from apps.accounts.models import User
+from apps.accounts.authentication import DashboardDemoAuthentication, FirebaseAuthentication, PhoneJWTAuthentication
 from apps.api.dashboard_permissions import IsDashboardAdministrator
 from apps.api.dashboard_serializers import DashboardDevLoginSerializer, DashboardHouseholdSerializer
 from apps.households.models import Household, HouseholdLocation, HouseholdMember
 
 
 class DashboardBaseView(APIView):
+    authentication_classes = [DashboardDemoAuthentication, FirebaseAuthentication, PhoneJWTAuthentication]
     permission_classes = [IsAuthenticated, IsDashboardAdministrator]
 
     def get_permissions(self):
@@ -103,6 +105,7 @@ class DashboardOverviewView(DashboardBaseView):
 
 
 class DashboardHouseholdListView(generics.ListAPIView):
+    authentication_classes = [DashboardDemoAuthentication, FirebaseAuthentication, PhoneJWTAuthentication]
     permission_classes = [IsAuthenticated, IsDashboardAdministrator]
     def get_permissions(self):
         if settings.DEBUG and settings.DASHBOARD_DEV_AUTH:

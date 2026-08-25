@@ -5,6 +5,7 @@ from unittest.mock import MagicMock, patch
 from django.test import SimpleTestCase
 from django.test import override_settings
 from rest_framework.test import APIRequestFactory, force_authenticate
+from apps.accounts.authentication import DashboardDemoAuthentication
 
 from apps.api.dashboard_views import (
     DashboardActivityView,
@@ -40,6 +41,32 @@ class DashboardPermissionTests(SimpleTestCase):
     def test_unauthenticated_dashboard_request_is_rejected(self):
         response = DashboardOverviewView.as_view()(self.factory.get("/api/dashboard/overview/"))
         self.assertIn(response.status_code, (401, 403))
+
+    @override_settings(DASHBOARD_DEMO_AUTH=True, DASHBOARD_DEMO_TOKEN="test-demo-token")
+    def test_valid_demo_token_authenticates_dashboard_admin(self):
+        request = self.factory.get("/api/dashboard/overview/", HTTP_AUTHORIZATION="Bearer test-demo-token")
+        user_auth = DashboardDemoAuthentication().authenticate(request)
+        self.assertIsNotNone(user_auth)
+        self.assertEqual(user_auth[0].role, "admin")
+
+    @override_settings(DASHBOARD_DEMO_AUTH=True, DASHBOARD_DEMO_TOKEN="test-demo-token")
+    def test_valid_demo_token_reaches_dashboard_view(self):
+        self.assertIs(DashboardOverviewView.authentication_classes[0], DashboardDemoAuthentication)
+        fake = MagicMock(); fake.filter.return_value = fake; fake.count.return_value = 0; fake.annotate.return_value = fake; fake.values.return_value = fake; fake.order_by.return_value = fake
+        request = self.factory.get("/api/dashboard/overview/", HTTP_AUTHORIZATION="Bearer test-demo-token")
+        with patch("apps.api.dashboard_views.Household.objects", fake), patch("apps.api.dashboard_views.HouseholdMember.objects", fake), patch("apps.api.dashboard_views.User.objects", fake):
+            response = DashboardOverviewView.as_view()(request)
+        self.assertEqual(response.status_code, 200)
+
+    @override_settings(DASHBOARD_DEMO_AUTH=True, DASHBOARD_DEMO_TOKEN="test-demo-token")
+    def test_demo_token_is_not_accepted_by_mobile_api(self):
+        request = self.factory.get("/api/v1/households/", HTTP_AUTHORIZATION="Bearer test-demo-token")
+        self.assertIsNone(DashboardDemoAuthentication().authenticate(request))
+
+    @override_settings(DASHBOARD_DEMO_AUTH=True, DASHBOARD_DEMO_TOKEN="test-demo-token")
+    def test_invalid_demo_token_is_rejected(self):
+        request = self.factory.get("/api/dashboard/overview/", HTTP_AUTHORIZATION="Bearer wrong-token")
+        self.assertIsNone(DashboardDemoAuthentication().authenticate(request))
 
     def test_enumerator_is_rejected(self):
         request = self.factory.get("/api/dashboard/overview/")

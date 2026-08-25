@@ -1,5 +1,6 @@
 import base64
 import json
+import secrets
 
 from django.conf import settings
 from rest_framework import exceptions
@@ -8,6 +9,34 @@ from rest_framework_simplejwt.authentication import JWTAuthentication
 
 from .firebase import FirebaseConfigurationError, get_or_create_firebase_user, verify_firebase_token
 from .models import User
+
+
+class DashboardDemoAuthentication(BaseAuthentication):
+    """Authenticate only the temporary dashboard demo bearer token.
+
+    The path check is intentional: this credential can never authenticate a
+    mobile or general API request, even while demo mode is enabled.
+    """
+
+    keyword = b"bearer"
+
+    def authenticate_header(self, request):
+        return "Bearer"
+
+    def authenticate(self, request):
+        if not getattr(settings, "DASHBOARD_DEMO_AUTH", False) or not request.path_info.startswith("/api/dashboard/"):
+            return None
+
+        header = get_authorization_header(request).split()
+        if len(header) != 2 or header[0].lower() != self.keyword:
+            return None
+
+        configured_token = getattr(settings, "DASHBOARD_DEMO_TOKEN", "")
+        token = header[1].decode("utf-8", errors="replace")
+        if not configured_token or not secrets.compare_digest(token, configured_token):
+            return None
+
+        return User(id="00000000-0000-0000-0000-000000000001", phone="demo-dashboard", role="admin"), {"mode": "dashboard-demo"}
 
 
 class PhoneJWTAuthentication(JWTAuthentication):

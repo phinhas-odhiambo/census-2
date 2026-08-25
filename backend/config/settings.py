@@ -22,6 +22,9 @@ SECRET_KEY = _secret_key
 _configured_dashboard_dev_auth = os.getenv("DASHBOARD_DEV_AUTH", "false").lower() in {"1", "true", "yes", "on"}
 DASHBOARD_DEV_AUTH = DEBUG and _configured_dashboard_dev_auth
 
+DASHBOARD_DEMO_AUTH = os.getenv("DASHBOARD_DEMO_AUTH", "false").lower() in {"1", "true", "yes", "on"}
+DASHBOARD_DEMO_TOKEN = os.getenv("DASHBOARD_DEMO_TOKEN", "").strip()
+
 ALLOWED_HOSTS = [host.strip() for host in os.getenv("ALLOWED_HOSTS", "census-2-q78l.onrender.com,localhost,127.0.0.1,testserver").split(",") if host.strip()]
 
 
