@@ -11,4 +11,4 @@
 @media(max-width:900px){.metric-grid{grid-template-columns:repeat(2,1fr)}.export-strip{flex-wrap:wrap}.export-strip div{width:100%}}
 .real-map{height:320px;border-radius:8px;overflow:hidden}
 .brand-mark{background:#008c51}.nav a.active,.nav a:hover{background:#008c51}.dot{background:#008c51}.dev-banner{margin:12px 0;font-size:11px;line-height:1.4}.dev-chip{font-size:9px;background:#fff4df}
-.login-brand{display:flex;align-items:center;gap:11px}.login-logo{display:block;width:52px;height:52px;border-radius:9px;object-fit:cover;background:#fff}
+.login-brand{display:flex;align-items:center;gap:11px}.login-logo{display:block;width:auto;height:40px;max-width:64px;border-radius:9px;object-fit:contain;background:#fff}
