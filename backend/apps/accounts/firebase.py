@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 from pathlib import Path
 
 import firebase_admin
@@ -22,14 +23,23 @@ def _firebase_app():
         return firebase_admin.get_app()
 
     credential_path = getattr(settings, "FIREBASE_ADMIN_CREDENTIALS_PATH", "")
+    credential_json = getattr(settings, "FIREBASE_ADMIN_CREDENTIALS_JSON", "")
     project_id = getattr(settings, "FIREBASE_PROJECT_ID", "")
-    if not credential_path:
+    if not credential_path and not credential_json:
         raise FirebaseConfigurationError("Firebase Admin credentials are not configured.")
-    if not Path(credential_path).is_file():
-        raise FirebaseConfigurationError("Firebase Admin credentials file was not found.")
+
+    if credential_json:
+        try:
+            credential = credentials.Certificate(json.loads(credential_json))
+        except json.JSONDecodeError as exc:
+            raise FirebaseConfigurationError("Firebase Admin credentials JSON is invalid.") from exc
+    else:
+        if not Path(credential_path).is_file():
+            raise FirebaseConfigurationError("Firebase Admin credentials file was not found.")
+        credential = credentials.Certificate(credential_path)
 
     options = {"projectId": project_id} if project_id else None
-    return firebase_admin.initialize_app(credentials.Certificate(credential_path), options)
+    return firebase_admin.initialize_app(credential, options)
 
 
 def verify_firebase_token(token: str) -> dict:

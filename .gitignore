@@ -55,6 +55,10 @@ service-account*.json
 # Local PostgreSQL session file
 PG LOCAL.session.sql
 
+# Local database export artifacts
+/census2-local.dump
+/census2-restore.list
+
 # TypeScript build cache
 *.tsbuildinfo
 

@@ -1,0 +1,26 @@
+services:
+  - type: web
+    name: census-2-api
+    runtime: docker
+    rootDir: backend
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    envVars:
+      - key: SECRET_KEY
+        sync: false
+      - key: DEBUG
+        value: "False"
+      - key: ALLOWED_HOSTS
+        sync: false
+      - key: DATABASE_URL
+        sync: false
+      - key: CSRF_TRUSTED_ORIGINS
+        sync: false
+      - key: DASHBOARD_ORIGINS
+        sync: false
+      - key: DASHBOARD_DEV_AUTH
+        value: "False"
+      - key: FIREBASE_PROJECT_ID
+        sync: false
+      - key: FIREBASE_ADMIN_CREDENTIALS_JSON
+        sync: false
