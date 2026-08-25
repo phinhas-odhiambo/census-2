@@ -2,7 +2,7 @@ from datetime import datetime
 from types import SimpleNamespace
 from unittest.mock import MagicMock, patch
 
-from django.test import SimpleTestCase
+from django.test import Client, SimpleTestCase
 from django.test import override_settings
 from rest_framework.test import APIRequestFactory, force_authenticate
 from apps.accounts.authentication import DashboardDemoAuthentication
@@ -23,6 +23,42 @@ from apps.accounts.models import User
 
 class DashboardPermissionTests(SimpleTestCase):
     factory = APIRequestFactory()
+
+    @override_settings(ALLOWED_HOSTS=["testserver"], DASHBOARD_ORIGINS=["https://dashboard.example.vercel.app"])
+    def test_allowed_dashboard_preflight_returns_success_with_cors_headers(self):
+        response = Client().options(
+            "/api/dashboard/overview/",
+            HTTP_ORIGIN="https://dashboard.example.vercel.app",
+            HTTP_ACCESS_CONTROL_REQUEST_METHOD="GET",
+            HTTP_ACCESS_CONTROL_REQUEST_HEADERS="authorization,content-type",
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response["Access-Control-Allow-Origin"], "https://dashboard.example.vercel.app")
+        self.assertEqual(response["Access-Control-Allow-Methods"], "GET, POST, PUT, PATCH, DELETE, OPTIONS")
+        self.assertEqual(response["Access-Control-Allow-Headers"], "Content-Type, Authorization")
+        self.assertEqual(response["Vary"], "Origin")
+
+    @override_settings(ALLOWED_HOSTS=["testserver"], DASHBOARD_ORIGINS=["https://dashboard.example.vercel.app"])
+    def test_disallowed_dashboard_preflight_has_no_allow_origin_header(self):
+        response = Client().options(
+            "/api/dashboard/overview/",
+            HTTP_ORIGIN="https://other.example.com",
+            HTTP_ACCESS_CONTROL_REQUEST_METHOD="GET",
+            HTTP_ACCESS_CONTROL_REQUEST_HEADERS="authorization",
+        )
+        self.assertNotIn("Access-Control-Allow-Origin", response)
+
+    @override_settings(ALLOWED_HOSTS=["testserver"], DASHBOARD_DEMO_AUTH=True, DASHBOARD_DEMO_TOKEN="test-demo-token")
+    def test_client_unauthenticated_dashboard_get_is_rejected(self):
+        response = Client().get("/api/dashboard/overview/")
+        self.assertEqual(response.status_code, 401)
+
+    @override_settings(ALLOWED_HOSTS=["testserver"], DASHBOARD_DEMO_AUTH=True, DASHBOARD_DEMO_TOKEN="test-demo-token")
+    def test_client_valid_demo_token_reaches_dashboard_view(self):
+        fake = MagicMock(); fake.filter.return_value = fake; fake.count.return_value = 0; fake.annotate.return_value = fake; fake.values.return_value = fake; fake.order_by.return_value = fake
+        with patch("apps.api.dashboard_views.Household.objects", fake), patch("apps.api.dashboard_views.HouseholdMember.objects", fake), patch("apps.api.dashboard_views.User.objects", fake):
+            response = Client().get("/api/dashboard/overview/", HTTP_AUTHORIZATION="Bearer test-demo-token")
+        self.assertEqual(response.status_code, 200)
 
     @override_settings(DEBUG=True, DASHBOARD_DEV_AUTH=True)
     def test_development_dashboard_overview_allows_unauthenticated_request(self):
