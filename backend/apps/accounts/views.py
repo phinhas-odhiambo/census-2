@@ -119,8 +119,8 @@ class DemoLoginView(CensusAPIView):
         password = str(request.data.get("password", ""))
         if not name or not email or "@" not in email or not password:
             return Response({"status": "error", "code": "INVALID_INPUT", "message": "Name, email, and password are required."}, status=status.HTTP_400_BAD_REQUEST)
-        user = User.objects.filter(role="enumerator", deleted_at__isnull=True).order_by("created_at").first()
+        user = User.objects.filter(role="enumerator", deleted_at__isnull=True).only("id", "phone", "role").order_by("created_at").first()
         if not user:
             return Response({"status": "error", "code": "NO_ENUMERATOR_ACCOUNT", "message": "No enumerator account is available for demo authentication."}, status=status.HTTP_503_SERVICE_UNAVAILABLE)
         refresh = RefreshToken.for_user(user)
-        return Response({"status": "success", "data": {"access": str(refresh.access_token), "refresh": str(refresh), "user": UserSerializer(user).data, "mode": "demo", "display_name": name, "email": email}}, status=status.HTTP_200_OK)
+        return Response({"status": "success", "data": {"access": str(refresh.access_token), "refresh": str(refresh), "user": {"id": str(user.id), "phone": user.phone, "role": user.role}, "mode": "demo", "display_name": name, "email": email}}, status=status.HTTP_200_OK)
