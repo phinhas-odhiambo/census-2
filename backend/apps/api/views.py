@@ -92,7 +92,9 @@ class SyncView(APIView):
                 water_access=bool(data.get("water_access", False)),
                 electricity_access=bool(data.get("electricity_access", False)),
                 internet_access=bool(data.get("internet_access", False)),
-                submission_status="draft",
+                submission_status="submitted",
+                synced=True,
+                last_synced_at=timezone.now(),
                 version=1,
             )
             AuditLog.write("household", "offline_household_synced", {"client_uuid": str(client_uuid), "device_id": user.id}, actor_user_id=user.id, entity_id=household.id)
