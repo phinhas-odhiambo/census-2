@@ -42,7 +42,9 @@ class DashboardDemoAuthentication(BaseAuthentication):
 class PhoneJWTAuthentication(JWTAuthentication):
     def get_user(self, validated_token):
         user_id = validated_token["user_id"]
-        return User.objects.filter(id=user_id).first()
+        # Keep JWT auth compatible with deployed legacy user tables. These
+        # fields are sufficient for ownership/role checks and token auth.
+        return User.objects.only("id", "phone", "role").filter(id=user_id).first()
 
 
 class FirebaseAuthentication(BaseAuthentication):
