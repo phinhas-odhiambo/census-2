@@ -20,7 +20,7 @@ payload = {
         'data': {'housing_type': 'permanent', 'tenure': 'owned', 'income_bracket': 'medium'}
     }]
 }
-created = Household(id=uuid.uuid4(), household_code='HH-2026-000201', user=user, user_id=user.id, housing_type='permanent', tenure='owned', income_bracket='medium', submission_status='draft', client_uuid=client_uuid, version=1)
+created = Household(id=client_uuid, household_code='HH-2026-000201', user=user, user_id=user.id, housing_type='permanent', tenure='owned', income_bracket='medium', submission_status='draft', version=1)
 
 with patch('apps.api.views.Household.objects.filter') as filter_mock, patch('apps.api.views.Household.objects.create', return_value=created) as create_mock, patch('apps.api.views.AuditLog.write'):
     filter_mock.return_value.first.return_value = None

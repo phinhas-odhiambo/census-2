@@ -11,7 +11,6 @@ class Household(models.Model):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     household_code = models.TextField(unique=True)
     user = models.ForeignKey(User, db_column="user_id", to_field="id", on_delete=models.PROTECT, related_name="households")
-    client_uuid = models.UUIDField(unique=True, null=True, blank=True, db_index=True)
     tenure = models.TextField(null=True, blank=True)
     income_bracket = models.TextField(null=True, blank=True)
     water_access = models.BooleanField(default=False)

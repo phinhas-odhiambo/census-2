@@ -275,7 +275,7 @@ class OfflineSyncApiTests(TestCase):
 
         user = self._make_user("+254700000201")
         client_uuid = str(uuid.uuid4())
-        created = Household(id=uuid.uuid4(), household_code="HH-2026-000201", user=user, user_id=user.id, housing_type="permanent", tenure="owned", income_bracket="medium", submission_status="draft", client_uuid=client_uuid, version=1)
+        created = Household(id=client_uuid, household_code="HH-2026-000201", user=user, user_id=user.id, housing_type="permanent", tenure="owned", income_bracket="medium", submission_status="draft", version=1)
 
         with patch("apps.api.views.Household.objects.filter") as filter_mock, patch("apps.api.views.Household.objects.create", return_value=created) as create_mock, patch("apps.api.views.AuditLog.write"):
             filter_mock.return_value.first.return_value = None
@@ -311,7 +311,7 @@ class OfflineSyncApiTests(TestCase):
 
         user = self._make_user("+254700000202")
         household_uuid = str(uuid.uuid4())
-        household = Household(id=uuid.uuid4(), household_code="HH-2026-000201", user=user, user_id=user.id, housing_type="permanent", tenure="owned", submission_status="draft", client_uuid=household_uuid, version=1)
+        household = Household(id=household_uuid, household_code="HH-2026-000201", user=user, user_id=user.id, housing_type="permanent", tenure="owned", submission_status="draft", version=1)
         member = HouseholdMember(id=uuid.uuid4(), household=household, client_uuid=str(uuid.uuid4()), name="Jane Doe", relationship_to_head="spouse", date_of_birth=date(1990, 5, 1), sex="female", version=1)
 
         with patch("apps.api.views.Household.objects.filter") as household_filter, patch("apps.api.views.HouseholdMember.objects.filter") as member_filter, patch("apps.api.views.HouseholdMember.objects.create", return_value=member):
@@ -349,7 +349,7 @@ class OfflineSyncApiTests(TestCase):
         user = self._make_user("+254700000204")
         household_uuid = str(uuid.uuid4())
         location_uuid = str(uuid.uuid4())
-        household = Household(id=uuid.uuid4(), household_code="HH-2026-000204", user=user, user_id=user.id, client_uuid=household_uuid, version=1)
+        household = Household(id=household_uuid, household_code="HH-2026-000204", user=user, user_id=user.id, version=1)
         location = HouseholdLocation(id=uuid.uuid4(), household=household, client_uuid=location_uuid, version=1)
         payload = {
             "device_id": "device-04",
@@ -387,7 +387,7 @@ class OfflineSyncApiTests(TestCase):
 
         user = self._make_user("+254700000203")
         client_uuid = str(uuid.uuid4())
-        household = Household(id=uuid.uuid4(), household_code="HH-2026-000202", user=user, user_id=user.id, housing_type="permanent", tenure="owned", submission_status="draft", client_uuid=client_uuid, version=5)
+        household = Household(id=client_uuid, household_code="HH-2026-000202", user=user, user_id=user.id, housing_type="permanent", tenure="owned", submission_status="draft", version=5)
         household.save = lambda **kwargs: None
 
         with patch("apps.api.views.Household.objects.filter") as household_filter:
@@ -418,7 +418,7 @@ class OfflineSyncApiTests(TestCase):
         owner_user = self._make_user("+254700000204")
         other_user = self._make_user("+254700000205")
         client_uuid = str(uuid.uuid4())
-        household = Household(id=uuid.uuid4(), household_code="HH-2026-000203", user=owner_user, user_id=owner_user.id, housing_type="permanent", tenure="owned", submission_status="draft", client_uuid=client_uuid, version=1)
+        household = Household(id=client_uuid, household_code="HH-2026-000203", user=owner_user, user_id=owner_user.id, housing_type="permanent", tenure="owned", submission_status="draft", version=1)
 
         with patch("apps.api.views.Household.objects.filter") as household_filter:
             household_filter.return_value.first.return_value = household
@@ -467,7 +467,7 @@ class OfflineSyncApiTests(TestCase):
                 },
             ],
         }
-        created = Household(id=uuid.uuid4(), household_code="HH-2026-000204", user=user, user_id=user.id, housing_type="temporary", tenure="rented", submission_status="draft", client_uuid=payload["operations"][0]["client_uuid"], version=1)
+        created = Household(id=payload["operations"][0]["client_uuid"], household_code="HH-2026-000204", user=user, user_id=user.id, housing_type="temporary", tenure="rented", submission_status="draft", version=1)
         with patch("apps.api.views.Household.objects.filter") as filter_mock, patch("apps.api.views.Household.objects.create", return_value=created):
             filter_mock.return_value.first.return_value = None
             request = self.factory.post("/api/v1/sync/", payload, format="json")

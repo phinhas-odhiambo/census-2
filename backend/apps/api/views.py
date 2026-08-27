@@ -75,17 +75,16 @@ class SyncView(APIView):
 
     def _sync_household(self, user, operation_id, client_uuid, action, version, data):
         if action == "CREATE":
-            existing = Household.objects.filter(client_uuid=client_uuid).first()
+            existing = Household.objects.filter(id=client_uuid).first()
             if existing:
                 return self._result(operation_id, "ALREADY_SYNCED", client_uuid, str(existing.id), existing.version, existing.user_id, reason="existing client_uuid")
 
             household_code = self._generate_household_code()
             household = Household.objects.create(
-                id=uuid.uuid4(),
+                id=client_uuid,
                 household_code=household_code,
                 user=user,
                 user_id=user.id,
-                client_uuid=client_uuid,
                 housing_type=data.get("housing_type"),
                 tenure=data.get("tenure"),
                 income_bracket=data.get("income_bracket"),
@@ -100,7 +99,7 @@ class SyncView(APIView):
             AuditLog.write("household", "offline_household_synced", {"client_uuid": str(client_uuid), "device_id": user.id}, actor_user_id=user.id, entity_id=household.id)
             return self._result(operation_id, "CREATED", str(client_uuid), str(household.id), household.version, household.user_id)
 
-        household = Household.objects.filter(client_uuid=client_uuid).first()
+        household = Household.objects.filter(id=client_uuid).first()
         if not household:
             return self._result(operation_id, "REJECTED", client_uuid, None, None, None, reason="household not found")
         if household.user_id != user.id:
@@ -121,7 +120,7 @@ class SyncView(APIView):
         if not household_client_uuid:
             return self._result(operation_id, "REJECTED", client_uuid, None, None, None, reason="missing household_client_uuid")
 
-        household = Household.objects.filter(client_uuid=household_client_uuid).first()
+        household = Household.objects.filter(id=household_client_uuid).first()
         if not household:
             return self._result(operation_id, "REJECTED", client_uuid, None, None, None, reason="referenced household missing")
         if household.user_id != user.id:
@@ -170,7 +169,7 @@ class SyncView(APIView):
         if not household_client_uuid:
             return self._result(operation_id, "REJECTED", client_uuid, None, None, None, reason="missing household_client_uuid")
 
-        household = Household.objects.filter(client_uuid=household_client_uuid).first()
+        household = Household.objects.filter(id=household_client_uuid).first()
         if not household:
             return self._result(operation_id, "REJECTED", client_uuid, None, None, None, reason="household not found for location sync")
         if household.user_id != user.id:
